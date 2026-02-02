@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width">
+<title>Private Chat</title>
+</head>
+<body>
+
+<input id="me" placeholder="Your name">
+<input id="to" placeholder="Chat with">
+<button onclick="login()">Connect</button>
+
+<div id="chat"></div>
+
+<input id="msg" placeholder="Message">
+<button onclick="send()">Send</button>
+
+<script>
+const ws = new WebSocket("wss://YOUR_RENDER_URL");
+
+ws.onmessage = e => {
+  const d = JSON.parse(e.data);
+  chat.innerHTML += `<p><b>${d.from}:</b> ${d.text}</p>`;
+};
+
+function login() {
+  ws.send(JSON.stringify({ type: "login", name: me.value }));
+}
+
+function send() {
+  ws.send(JSON.stringify({
+    type: "message",
+    from: me.value,
+    to: to.value,
+    text: msg.value
+  }));
+  chat.innerHTML += `<p><b>Me:</b> ${msg.value}</p>`;
+  msg.value = "";
+}
+</script>
+
+</body>
+</html>
